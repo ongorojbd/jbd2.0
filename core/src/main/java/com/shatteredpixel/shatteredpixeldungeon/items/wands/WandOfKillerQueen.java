@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Kawasiribuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ShrBomb;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
@@ -136,6 +137,11 @@ public class WandOfKillerQueen extends Wand {
 					GLog.w(Messages.get(Wand.class, "fizzles"));
 					return;
 				}
+				//층마다 시어 하트 어택은 하나만 존재할 수 있다.
+				if (shrBombExists()) {
+					GLog.w(Messages.get(WandOfKillerQueen.this, "shr_exists"));
+					return;
+				}
 				if (!summonShrBomb()) {
 					GLog.w(Messages.get(WandOfKillerQueen.this, "no_space"));
 					return;
@@ -191,6 +197,16 @@ public class WandOfKillerQueen extends Wand {
 			return Messages.get(WandOfKillerQueen.class, "prompt");
 		}
 	};
+
+	//현재 층에 ShrBomb이 이미 존재하는지 확인한다.
+	private static boolean shrBombExists() {
+		for (Mob mob : Dungeon.level.mobs) {
+			if (mob instanceof ShrBomb) {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	//Shr(사격 DISC 스펠)의 소환 로직을 참조해, 영웅 인접의 빈 칸에 ShrBomb을 소환한다.
 	private boolean summonShrBomb() {
