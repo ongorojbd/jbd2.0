@@ -15,8 +15,8 @@ allprojects {
         appPackageName = 'com.shatteredpixel.shatteredpixeldungeon7'
         appDevEmail = '' //crash report email (TODO: set your own)
 
-        appVersionCode = 946
-        appVersionName = '4.0b'
+        appVersionCode = 947
+        appVersionName = '4.0c'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
