@@ -26,9 +26,9 @@ import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.tendencylevel;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Challenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Boytwo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Retonio;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.watabou.utils.Random;
 
@@ -46,7 +46,8 @@ public class MobSpawner extends Actor {
 
         if (Dungeon.level.mobCount() < Dungeon.level.mobLimit()) {
 
-            if (Dungeon.level.spawnMob(12)) {
+			//must spawn a mob in at least a 12 tile path away, no spawn during duelist challenge either
+			if (Dungeon.hero.buff(Challenge.DuelParticipant.class) == null && Dungeon.level.spawnMob(12)){
                 spend(Dungeon.level.respawnCooldown());
             } else {
                 //try again in 1 turn

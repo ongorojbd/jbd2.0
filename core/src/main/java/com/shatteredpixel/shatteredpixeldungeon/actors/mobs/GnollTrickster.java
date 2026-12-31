@@ -84,7 +84,7 @@ public class GnollTrickster extends Gnoll {
 
 		// 독만 사용
 		if (effect > 2) {
-			Buff.affect(enemy, Poison.class).set((effect - 2));
+			Buff.affect(enemy, Poison.class).set((effect - 1));
 		}
 		return damage;
 	}

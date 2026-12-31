@@ -404,7 +404,7 @@ public class CrystalSpire extends Mob {
 							GLog.w(Messages.get(CrystalSpire.class, "alert2"));
 							BossHealthBar.assignBoss(CrystalSpire.this);
 
-							abilityCooldown = 1; //dely first attack by 1 turn
+							abilityCooldown = 1; //delay first attack by 1 turn
 						}
 
 						boolean affectingGuardians = false;
@@ -455,7 +455,7 @@ public class CrystalSpire extends Mob {
 
 										//speeds up already woken guardians that aren't very close
 										if (PathFinder.distance[ch.pos] > 8){
-											Buff.affect(ch, Haste.class, Math.max(15, Math.round((PathFinder.distance[ch.pos]-8)/2f)));
+											Buff.affect(ch, Haste.class, Math.min(15, Math.round((PathFinder.distance[ch.pos]-8)/2f)));
 										}
 									}
 								}

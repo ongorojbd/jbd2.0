@@ -49,11 +49,11 @@ public class PoisonDartTrap extends Trap {
 		shape = CROSSHAIR;
 		
 		canBeHidden = false;
-		avoidsHallways = true;
+		avoidsClosedSpaces = true;
 	}
 	
 	protected int poisonAmount(){
-		return 8 + Math.round(2*scalingDepth() / 3f);
+		return 9 + Math.round(2*scalingDepth() / 3f);
 	}
 	
 	protected boolean canTarget( Char ch ){

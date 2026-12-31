@@ -154,7 +154,12 @@ public class VaultBossElemental extends Mob {
 	public void changeForm(){
 		ElementalForm newForm;
 		do {
-			newForm = ElementalForm.values()[Random.chances(formChances)];
+			int formIdx = Random.chances(formChances);
+			if (formIdx == -1){
+				formChances = new float[]{1, 1, 1};
+				formIdx = Random.chances(formChances);
+			}
+			newForm = ElementalForm.values()[formIdx];
 		} while (newForm == form);
 		formChances[newForm.ordinal()]--;
 		setElementalForm(newForm);
@@ -174,11 +179,9 @@ public class VaultBossElemental extends Mob {
 		((VaultBossElementalSprite)sprite).updateForm();
 		AttackIndicator.target(this);
 		Emitter e = sprite.emitter();
-		//centered a bit, but not totally
-		e.fillTarget = false;
-		e.pos(sprite, 4, 4, 24, 24);
 		if (form == ElementalForm.FIRE){
 			e.burst(FlameParticle.FACTORY, 50);
+			Sample.INSTANCE.play(Assets.Sounds.BURNING, 2f);
 
 			for (Buff b : buffs()){
 				if (b instanceof Chill || b instanceof Frost){
@@ -187,6 +190,7 @@ public class VaultBossElemental extends Mob {
 			}
 		} else if (form == ElementalForm.FROST){
 			e.burst(MagicMissile.MagicParticle.FACTORY, 50);
+			Sample.INSTANCE.play(Assets.Sounds.GAS, 2f);
 
 			for (Buff b : buffs()){
 				if (b instanceof Burning){
@@ -195,6 +199,7 @@ public class VaultBossElemental extends Mob {
 			}
 		} else if (form == ElementalForm.SHOCK){
 			e.burst(SparkParticle.FACTORY, 50);
+			Sample.INSTANCE.play(Assets.Sounds.LIGHTNING, 2f);
 		}
 
 		//don't want to follow through now that form changed, so force a new sp attack instead
@@ -203,7 +208,7 @@ public class VaultBossElemental extends Mob {
 			spAttackCooldown = 0;
 		}
 
-		//significanlty reduce environment attack cooldown
+		//significantly reduce environment attack cooldown
 		envAttackCooldown /= 2;
 
 		sprite.flipHorizontal = wasTurned;
@@ -219,7 +224,16 @@ public class VaultBossElemental extends Mob {
 
 	@Override
 	protected boolean act() {
-		if (spTargetCell != -1 && paralysed == 0){
+		//i.e. right after loading a save
+		if (enemy == null || fieldOfView == null){
+			if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){
+				fieldOfView = new boolean[Dungeon.level.length()];
+				Dungeon.level.updateFieldOfView( this, fieldOfView );
+			}
+			enemy = chooseEnemy();
+		}
+
+		if (spTargetCell != -1 && paralysed == 0 && enemy != null){
 			if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
 				sprite.zap( spTargetCell );
 				lastEnemyPos = enemy.pos;
@@ -233,20 +247,23 @@ public class VaultBossElemental extends Mob {
 
 		spAttackCooldown--;
 		envAttackCooldown--;
-		if (state == HUNTING && paralysed == 0){
+		if (state == HUNTING && paralysed == 0  && enemy != null){
 			if (spAttackCooldown <= 0){
+				enemy = chooseEnemy(); //update enemy in case current one is invalid (e.g. killed an ally last turn)
+				if (enemy != null) {
 				spend(GameMath.gate(attackDelay(), (int)Math.ceil(Dungeon.hero.cooldown()), 3*attackDelay()));
-				if (form == ElementalForm.FIRE){
+					if (form == ElementalForm.FIRE) {
 					setupFireBall(enemy);
-				} else if (form == ElementalForm.FROST){
+					} else if (form == ElementalForm.FROST) {
 					setupFrostCone(enemy);
-				} else if (form == ElementalForm.SHOCK){
+					} else if (form == ElementalForm.SHOCK) {
 					setupLightningBolt(enemy);
 				}
 
 				Dungeon.hero.interrupt();
 				lastEnemyPos = enemy.pos;
 				return true;
+				}
 			} else if (envAttackCooldown <= 0){
 				spend(TICK);
 				if (form == ElementalForm.FIRE){
@@ -261,7 +278,7 @@ public class VaultBossElemental extends Mob {
 				envAttackCooldown = Random.NormalIntRange( 10, 15 );
 				//shock form gets faster abilities
 				if (form == ElementalForm.SHOCK){
-					spAttackCooldown = (int) (spAttackCooldown*0.67f);
+					envAttackCooldown = (int) (envAttackCooldown*0.67f);
 				}
 
 				Dungeon.hero.interrupt();
@@ -449,7 +466,11 @@ public class VaultBossElemental extends Mob {
 
 		//damaged by these, but much less so than regular elementals
 		if (harmful){
-			damage( Random.NormalIntRange( 5, 10 ), buff );
+			//sprite being null should only happen when we are loading and have this buff for some reason
+			// So just skip the damage in these cases
+			if (sprite != null) {
+				damage(Random.NormalIntRange(5, 10), buff);
+			}
 			return false;
 		}
 
@@ -532,7 +553,7 @@ public class VaultBossElemental extends Mob {
 		BossHealthBar.assignBoss(this);
 	}
 
-	//used to forceably remove pincushion after its applied
+	//used to forcefully remove pincushion after its applied
 	public static class PinCushionRemover extends Buff{
 
 		{
@@ -1175,7 +1196,7 @@ public class VaultBossElemental extends Mob {
 		private static String TARGET_CELL = "target_cell";
 		private static String DISTANCE = "distance";
 
-		private static String FULL_VORTEX = "full_fortex";
+		private static String FULL_VORTEX = "full_vortex";
 		private static String ALT_DIR = "alt_direction";
 
 		@Override

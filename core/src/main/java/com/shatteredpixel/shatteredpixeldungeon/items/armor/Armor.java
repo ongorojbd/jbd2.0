@@ -80,6 +80,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.utils.SteelBallRunEvent;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -668,12 +669,16 @@ public class Armor extends EquipableItem {
 
 	@Override
 	public Emitter emitter() {
-		if (seal == null) return super.emitter();
+		if (seal != null) {
 		Emitter emitter = new Emitter();
-		emitter.pos(ItemSpriteSheet.film.width(image)/2f + 2f, ItemSpriteSheet.film.height(image)/3f);
+			TextureFilm film = ItemSpriteSheet.getFilm(image);
+			emitter.pos(film.width(image)/2f + 2f, film.height(image)/3f);
 		emitter.fillTarget = false;
-		emitter.pour(Speck.factory( Speck.LIGHT ), 0.6f);
+			emitter.pour(Speck.factory( Speck.LIGHT ), 0.6f);
 		return emitter;
+		} else {
+			return super.emitter();
+		}
 	}
 
 	@Override

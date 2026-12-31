@@ -201,25 +201,25 @@ public enum HeroClass {
 
         new ScrollOfIdentify().identify();
 
-//        if (DeviceCompat.isDebug()) {
-//            new RingOfMight().identify().upgrade(9999).collect();
-//            new RingOfEnergy().identify().upgrade(9999).collect();
-//            new RingOfAccuracy().identify().upgrade(9999).collect();
-//            new PlateArmor().identify().upgrade(9999).collect();
-//            new WandOfLightning().identify().upgrade(9999).collect();
-//            new WandOfDisintegration().identify().upgrade(9999).collect();
-//            new PotionOfHealing().identify().quantity(9999).collect();
-//            new PotionOfMindVision().identify().quantity(9999).collect();
-//            new Neoro().identify().quantity(9999).collect();
-//            new WandOfKillerQueen().identify().collect();
-//            new ScrollOfUpgrade().identify().quantity(9999).collect();
-//            new BossChallengeTester().quantity(2).collect();
-//            new Maga().quantity(12).collect();
-//            new Neotel().identify().collect();
-//            new Ankh().identify().collect();
-//            new TengusMask().identify().collect();
-//            new KingsCrown().identify().collect();
-//        }
+        if (DeviceCompat.isDebug()) {
+            new RingOfMight().identify().upgrade(9999).collect();
+            new RingOfEnergy().identify().upgrade(9999).collect();
+            new RingOfAccuracy().identify().upgrade(9999).collect();
+            new PlateArmor().identify().upgrade(9999).collect();
+            new WandOfKillerQueen().identify().upgrade(9999).collect();
+            new WandOfDisintegration().identify().upgrade(9999).collect();
+            new PotionOfHealing().identify().quantity(9999).collect();
+            new PotionOfMindVision().identify().quantity(9999).collect();
+            new Neoro().identify().quantity(9999).collect();
+            new WandOfKillerQueen().identify().collect();
+            new ScrollOfUpgrade().identify().quantity(9999).collect();
+            new BossChallengeTester().quantity(2).collect();
+            new Maga().quantity(12).collect();
+            new Neotel().identify().collect();
+            new Shr().quantity(12).identify().collect();
+            new TengusMask().identify().collect();
+            new KingsCrown().identify().collect();
+        }
 
         switch (this) {
             case WARRIOR:

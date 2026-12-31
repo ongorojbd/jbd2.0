@@ -123,7 +123,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfShock;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Lucky;
@@ -144,8 +143,10 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
@@ -786,19 +787,55 @@ public abstract class Mob extends Char {
         }
     }
 
+	CharSprite movementShadow;
+	AlphaTweener shadowFade;
+
 	@Override
 	public void move(int step, boolean travelling) {
+		int from = pos;
 		super.move(step, travelling);
 		if (usingStealthGamePlay
 				&& travelling
+				&& sprite != null
 				&& !sprite.visible
 				&& Dungeon.level.distance(pos, Dungeon.hero.pos) <= 6){
-			if (state == HUNTING){
-				WandOfBlastWave.BlastWave.blast(pos, 1f, 0xFF0000);
-			} else if (state == INVESTIGATING){
-				WandOfBlastWave.BlastWave.blast(pos, 1f, 0xFF8800);
+			if (!Dungeon.level.visited[pos] && !Dungeon.level.mapped[pos]){
+				//also reveal this cell in the fog of war if it's within a 6 tile path
+				PathFinder.buildDistanceMap(Dungeon.hero.pos, Dungeon.level.passable, 6);
+				if (PathFinder.distance[pos] != Integer.MAX_VALUE) {
+					Dungeon.level.visited[pos] = true;
+					GameScene.updateFog(pos, 1);
+				}
+			}
+			//if we don't have a shadow, or it was removed from the scene (e.g. from scene reset)
+			if (movementShadow == null || movementShadow.parent == null){
+				movementShadow = sprite();
+				sprite.parent.add(movementShadow);
+			}
+			movementShadow.point(DungeonTilemap.raisedTileCenterToWorld(from));
+			movementShadow.x -= movementShadow.width()/2f;
+			movementShadow.y -= movementShadow.height()/2f;
+			movementShadow.move(from, pos);
+			movementShadow.alpha(sprite.alpha());
+			if (shadowFade == null){
+				shadowFade = new AlphaTweener( movementShadow, 0, 1 ) {
+					@Override
+					protected void updateValues(float progress) {
+						if (sprite.visible){
+							elapsed = progress = 1;
+						}
+						progress = (float)Math.pow(progress, 2); //alpha fades slowly then quickly
+						super.updateValues(progress);
+					}
+
+					@Override
+					protected void onComplete() {
+						shadowFade = null;
+					}
+				};
+				sprite.parent.add(shadowFade);
 			} else {
-				WandOfBlastWave.BlastWave.blast(pos, 1f);
+				shadowFade.elapsed = 0;
 			}
 		}
 	}
@@ -896,6 +933,7 @@ public abstract class Mob extends Char {
         //or if attacked by target, simply update target position
         if (state != FLEEING) {
             if (state != HUNTING) {
+				alerted = true;
                 aggro(enemy);
                 target = enemy.pos;
             } else {
@@ -1600,6 +1638,20 @@ public abstract class Mob extends Char {
         //Try to switch targets to another enemy that is closer or reachable
         //unless we have already done that and still can't move toward them, then move on.
         protected boolean handleUnreachableTarget(boolean enemyInFOV, boolean justAlerted){
+
+			//if we are large, and being attacked by an unreachable enemy out of FOV
+			// then try to 'side-step' a bit vs. a path to them, to try and put them into view
+			if (enemy != null && hasProp(Mob.this, Property.LARGE) && !enemyInFOV && justAlerted) {
+
+				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.passable, 8);
+				for (int i : PathFinder.NEIGHBOURS8) {
+					if (Dungeon.level.openSpace[pos + i] && PathFinder.distance[pos + i] <= PathFinder.distance[pos]) {
+						target = pos + i;
+						return true;
+					}
+				}
+			};
+
             if (!recursing) {
                 Char oldEnemy = enemy;
                 enemy = null;

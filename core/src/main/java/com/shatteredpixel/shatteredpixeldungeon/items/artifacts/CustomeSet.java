@@ -101,7 +101,7 @@ public class CustomeSet extends Artifact {
                 if (charge < chargeCap && !cursed) {
                     // 667 턴마다 100%충전 (기본)
                     float chargeGain = 0.13f;
-                    chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
+                    chargeGain *= rechargeSpeedMultiplier(target);
                     partialCharge += chargeGain;
 
                     if (partialCharge > 1 && charge < chargeCap) {
