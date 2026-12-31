@@ -140,9 +140,11 @@ public class CellSelector extends ScrollArea {
 				c.sprite.point(c.sprite.worldToCamera(c.pos));
 			}
 		}
-		for (Heap heap : Dungeon.level.heaps.valueList()){
-			if (heap.sprite != null){
-				heap.sprite.point(heap.sprite.worldToCamera(heap.pos));
+		if (Dungeon.level != null) {
+			for (Heap heap : Dungeon.level.heaps.valueList()) {
+				if (heap.sprite != null) {
+					heap.sprite.point(heap.sprite.worldToCamera(heap.pos));
+				}
 			}
 		}
 
@@ -382,10 +384,10 @@ public class CellSelector extends ScrollArea {
 			heldDelay -= Game.elapsed;
 		}
 
-		if ((heldAction1 != SPDAction.NONE || leftStickAction != SPDAction.NONE) && Dungeon.hero.ready){
-			processKeyHold();
-		} else if (Dungeon.hero.ready) {
+		if ((heldAction1 == SPDAction.NONE && leftStickAction == SPDAction.NONE)){
 			lastCellMoved = -1;
+		} else if (Dungeon.hero.ready){
+			processKeyHold();
 		}
 	}
 

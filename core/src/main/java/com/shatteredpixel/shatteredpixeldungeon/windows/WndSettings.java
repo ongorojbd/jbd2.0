@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.messages.ArabicUtils;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -44,6 +45,7 @@ import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
@@ -242,10 +244,13 @@ public class WndSettings extends WndTabbed {
             add(sep2);
 
             optBrightness = new OptionSlider(Messages.get(this, "brightness"),
-                    Messages.get(this, "dark"), Messages.get(this, "bright"), -1, 1) {
+					Messages.get(this, "dark"), Messages.get(this, "bright"), -2, 2) {
                 @Override
                 protected void onChange() {
                     SPDSettings.brightness(getSelectedValue());
+					// 0.8/0.91/1/1.11/1.25
+					NoosaScript.brightness(1f/(1f-getSelectedValue()/10f));
+					GameScene.updateFog();
                 }
             };
             optBrightness.setSelectedValue(SPDSettings.brightness());
@@ -751,6 +756,8 @@ public class WndSettings extends WndTabbed {
         ColorBlock sep1;
         CheckBox chkNews;
         CheckBox chkUpdates;
+		ColorBlock sep2;
+		RedButton btnBackupRestore;
 
         @Override
         protected void createChildren() {
@@ -786,6 +793,25 @@ public class WndSettings extends WndTabbed {
             }
 
             // WiFi 설정 제거 - 랭킹은 항상 데이터로도 사용 가능하도록
+
+			//only shown on Android (iOS has sync, Desktop can access files)
+			if (DeviceCompat.isAndroid()) {
+
+				sep2 = new ColorBlock(1, 1, 0xFF000000);
+				add(sep2);
+
+				btnBackupRestore = new RedButton( Messages.get(this, "backup") ){
+					@Override
+					protected void onClick() {
+						if (ShatteredPixelDungeon.scene() instanceof GameScene) {
+							GameScene.show(new WndError(Messages.get(WndSettings.DataTab.this, "backup_main_menu")));
+						} else {
+							ShatteredPixelDungeon.scene().addToFront(new WndAndroidLocalBackupRestore());
+						}
+					}
+				};
+				add(btnBackupRestore);
+			}
         }
 
         @Override
@@ -808,6 +834,16 @@ public class WndSettings extends WndTabbed {
                 }
             }
 
+			if (sep2 != null){
+				sep2.size(width, 1);
+				sep2.y = pos + GAP;
+				pos = sep2.y + 1;
+			}
+
+			if (btnBackupRestore != null){
+				btnBackupRestore.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				pos = btnBackupRestore.bottom();
+			}
             height = pos;
 
         }

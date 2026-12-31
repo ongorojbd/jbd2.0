@@ -109,7 +109,10 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	public boolean act() {
 		if (target.isAlive()) {
 			
-			target.damage( (int)(left / 3) + 1, this );
+			// effectively reduces dmg by 1 for every 3 duration
+			// 1, 1, 2, 2, 2, 3, 3, 3, 4
+			// 1, 1, 1, 2, 2, 2, 3, 3, 3
+			target.damage( (int)((left-1) / 3) + 1, this );
 			spend( TICK );
 			
 			if ((left -= TICK) <= 0) {

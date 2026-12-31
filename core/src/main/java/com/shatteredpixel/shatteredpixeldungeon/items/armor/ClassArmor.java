@@ -346,7 +346,7 @@ abstract public class ClassArmor extends Armor {
 					chargeGain *= 1.3F;
 				}
 
-				chargeGain *= RingOfEnergy.armorChargeMultiplier(target);
+				chargeGain *= RingOfEnergy.rechargeSpeedMultiplier(target);
 				charge += chargeGain;
 				updateQuickslot();
 				if (charge > 100) {

@@ -21,17 +21,17 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 
 //not actually a button, but functions as one.
 public class ChangeButton extends Component {
-
+	
 	protected Image icon;
 	protected String title;
 	protected String[] messages;
@@ -42,24 +42,25 @@ public class ChangeButton extends Component {
 
 	public ChangeButton( Image icon, String title, String... messages){
 		super();
-
+		
 		this.icon = icon;
 		add(this.icon);
-
+		
 		this.title = Messages.titleCase(title);
 		this.messages = messages;
-
+		
 		layout();
 	}
-
+	
 	protected void onClick() {
+		Sample.INSTANCE.play( Assets.Sounds.CLICK, 0.7f, 0.7f, 1.2f );
 		ChangesScene.showChangeInfo(new Image(icon), title, messages);
 	}
-
+	
 	@Override
 	protected void layout() {
 		super.layout();
-
+		
 		icon.x = x + (width - icon.width()) / 2f;
 		icon.y = y + (height - icon.height()) / 2f;
 		PixelScene.align(icon);

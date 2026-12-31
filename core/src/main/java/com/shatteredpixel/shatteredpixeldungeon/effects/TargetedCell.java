@@ -35,7 +35,7 @@ public class TargetedCell extends Image implements Bundlable {
 	public int pos;
 	public float time;
 
-	private float alpha;
+	private float left;
 
 	//legacy mode: a one-shot telegraph that fades on its own, not tied to a fire time.
 	//kept so the many mobs still using "new TargetedCell(pos, color)" work unchanged.
@@ -58,7 +58,7 @@ public class TargetedCell extends Image implements Bundlable {
 
 		point( DungeonTilemap.tileToWorld( pos ) );
 
-		alpha = 1f;
+		left = 1f;
 		legacy = true;
 	}
 
@@ -72,7 +72,7 @@ public class TargetedCell extends Image implements Bundlable {
 
 		hardlight(0xFF00FF);
 
-		alpha = 1f;
+		left = 1f;
 		this.time = time;
 		legacy = false;
 
@@ -84,25 +84,32 @@ public class TargetedCell extends Image implements Bundlable {
 		}
 	}
 
+	//exponent to modify time left with to get alpha and size
+	//This number is chosen so we get ~80% size/opacity at 0.6 seconds left
+	private static final float SCALE_FACTOR = 0.4368f;
+
+	//realtime remaining to pause at while waiting for actors to resolve
+	private static final float PAUSE_TIME = 0.6f;
+
 	@Override
 	public void update() {
 		if (legacy) {
-			if ((alpha -= Game.elapsed/2f) > 0) {
-				alpha( alpha );
-				scale.set( alpha );
+			if ((left -= Game.elapsed/2f) > 0) {
+				alpha( left );
+				scale.set( left );
 			} else {
 				killAndErase();
 			}
 			return;
 		}
 
-		alpha -= Game.elapsed;
+		left -= Game.elapsed;
 		if (time >= Actor.now()){
-			alpha = Math.max(alpha, 0.6f);
+			left = Math.max(left, PAUSE_TIME);
 		}
-		if (alpha > 0) {
-			alpha( alpha );
-			scale.set( (float)Math.pow(alpha, 0.33f) );
+		if (left > 0) {
+			alpha( (float)Math.pow(left, SCALE_FACTOR) );
+			scale.set( (float)Math.pow(left, SCALE_FACTOR) );
 		} else {
 			time = 0;
 			synchronized (cells) {

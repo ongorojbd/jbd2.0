@@ -54,4 +54,12 @@ public enum Languages {
 	public static Languages matchCode(String code) {
 		return KOREAN; // 항상 한국어 반환
 	}
+
+	public static boolean requiresSmoothFont(Languages lang){
+		return lang == Languages.KOREAN;
+	}
+
+	public static boolean isLangSupported(Languages lang){
+		return true; //always true by default, can be modified
+	}
 }

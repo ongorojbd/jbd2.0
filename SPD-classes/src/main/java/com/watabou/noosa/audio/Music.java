@@ -32,14 +32,14 @@ import java.util.Collections;
 import java.util.HashMap;
 
 public enum Music {
-
+	
 	INSTANCE;
-
+	
 	private com.badlogic.gdx.audio.Music player;
-
+	
 	private String lastPlayed;
 	private boolean looping;
-
+	
 	private boolean enabled = true;
 	private float volume = 1f;
 
@@ -52,7 +52,7 @@ public enum Music {
 	private final ArrayList<String> trackQueue = new ArrayList<>();
 	private HashMap<String, com.badlogic.gdx.audio.Music> trackPlayers = new HashMap<>();
 	boolean shuffle = false;
-
+	
 	public synchronized void play( String assetName, boolean looping ) {
 
 		//iOS cannot play ogg, so we use an mp3 alternative instead
@@ -130,12 +130,19 @@ public enum Music {
 		trackChances = chances;
 		trackQueue.clear();
 
-		for (int i = 0; i < trackList.length; i++){
-			//create all the players we need pre-emptively, so they will be cached
-			createPlayer(trackList[i]);
-			if (Random.Float() < trackChances[i]){
-				trackQueue.add(trackList[i]);
+		try {
+			for (int i = 0; i < trackList.length; i++) {
+				//create all the players we need pre-emptively, so they will be cached
+				createPlayer(trackList[i]);
+				if (Random.Float() < trackChances[i]) {
+					trackQueue.add(trackList[i]);
+				}
 			}
+		} catch (Exception e){
+			Game.reportException(e);
+			//clear any players that may have been created
+			reset();
+			trackQueue.clear();
 		}
 
 		this.looping = false;
@@ -282,7 +289,7 @@ public enum Music {
 			return player;
 		}
 	}
-
+	
 	public synchronized void volume( float value ) {
 		volume = value;
 		if (player != null) {
@@ -297,11 +304,11 @@ public enum Music {
 			return volume;
 		}
 	}
-
+	
 	public synchronized boolean isPlaying() {
 		return player != null && player.isPlaying();
 	}
-
+	
 	public synchronized void enable( boolean value ) {
 		enabled = value;
 		if (isPlaying() && !value) {
@@ -315,9 +322,9 @@ public enum Music {
 			}
 		}
 	}
-
+	
 	public synchronized boolean isEnabled() {
 		return enabled;
 	}
-
+	
 }

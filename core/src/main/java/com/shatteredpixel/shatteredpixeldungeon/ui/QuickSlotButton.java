@@ -156,6 +156,7 @@ public class QuickSlotButton extends Button {
 		add( slot );
 		
 		crossB = Icons.TARGET.get();
+		crossB.hardlight(0xFFD400); //slightly golden yellow
 		crossB.visible = false;
 		add( crossB );
 		
@@ -277,7 +278,7 @@ public class QuickSlotButton extends Button {
 
 	public static void set(int slotNum, Item item){
 		Dungeon.quickslot.setSlot( slotNum , item );
-		refresh();
+		Item.updateQuickslot();
 
 		//Remember if the player adds the waterskin as one of their first actions.
 		if (Statistics.duration + Actor.now() <= 10){

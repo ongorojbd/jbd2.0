@@ -51,7 +51,7 @@ public class StringDefense extends ClericSpell {
 
 	@Override
 	public void onCast(HolyTome tome, Hero hero) {
-		Buff.affect(hero, Combo.ParryTracker.class, Actor.TICK);
+		Buff.affect(hero, Combo.ParryTracker.class);
 		Sword.stonefreeclass();
 		Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY);
 		hero.sprite.operate(hero.pos);

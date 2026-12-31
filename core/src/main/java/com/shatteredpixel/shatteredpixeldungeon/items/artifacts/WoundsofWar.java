@@ -110,7 +110,7 @@ public class WoundsofWar extends Artifact {
                 if (charge < chargeCap && !cursed) {
                     // 200 턴마다 100%충전 (기본)
                     float chargeGain = 0.005f + level() * 0.0001f;
-                    chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
+                    chargeGain *= rechargeSpeedMultiplier(target);
                     partialCharge += chargeGain;
 
                     if (partialCharge > 1 && charge < chargeCap) {

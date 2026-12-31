@@ -55,7 +55,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Diobrando;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Jolyne3;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Lisa;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RatBeast;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rebel;
@@ -208,7 +207,6 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndStory;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
 import com.watabou.gltextures.TextureCache;
-import com.watabou.glwrap.Blending;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.PointerEvent;
@@ -217,10 +215,9 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Gizmo;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.NoosaScript;
-import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.SkinnedBlock;
+import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -253,6 +250,7 @@ public class GameScene extends PixelScene {
     private RaisedTerrainTilemap raisedTerrain;
     private DungeonWallsTilemap walls;
     private WallBlockingTilemap wallBlocking;
+	private ArrayList<Tilemap> customTilemaps = new ArrayList<>();
     private FogOfWar fog;
     private HeroSprite hero;
 
@@ -349,21 +347,7 @@ public class GameScene extends PixelScene {
         water = new SkinnedBlock(
                 Dungeon.level.width() * DungeonTilemap.SIZE,
                 Dungeon.level.height() * DungeonTilemap.SIZE,
-                Dungeon.level.waterTex()) {
-
-            @Override
-            protected NoosaScript script() {
-                return NoosaScriptNoLighting.get();
-            }
-
-            @Override
-            public void draw() {
-                //water has no alpha component, this improves performance
-                Blending.disable();
-                super.draw();
-                Blending.enable();
-            }
-        };
+			Dungeon.level.waterTex() );
         water.autoAdjust = true;
         terrain.add(water);
 
@@ -1869,16 +1853,22 @@ public class GameScene extends PixelScene {
         }
     }
 
+	public void addCustomTile( CustomTilemap visual){
+		Tilemap t = visual.create();
+		customTiles.add( t );
+		customTilemaps.add( t );
+	}
+
     public void addCustomTerrain(CustomTilemap visual){
-        customTerrain.add( visual.create() );
+		Tilemap t = visual.create();
+		customTerrain.add( t );
+		customTilemaps.add( t );
     }
 
-    public void addCustomTile(CustomTilemap visual) {
-        customTiles.add(visual.create());
-    }
-
-    public void addCustomWall(CustomTilemap visual) {
-        customWalls.add(visual.create());
+	public void addCustomWall( CustomTilemap visual){
+		Tilemap t = visual.create();
+		customWalls.add( t );
+		customTilemaps.add( t );
     }
 
     private void addHeapSprite(Heap heap) {
@@ -2059,10 +2049,6 @@ public class GameScene extends PixelScene {
         }
     }
 
-    public static TargetedCell targetedCell(int pos, int color, float delay){
-        return targetedCell(pos, delay);
-    }
-
     public static TargetedCell targetedCell(int pos, float delay){
         if (scene != null) {
             TargetedCell cell;
@@ -2070,11 +2056,11 @@ public class GameScene extends PixelScene {
                 if (TargetedCell.cells.containsKey(pos)) {
                     cell = TargetedCell.cells.get(pos);
                     cell.reset(pos, Actor.now()+delay);
-                    return cell;
-                }
-            }
+				} else {
             cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
             cell.reset(pos, Actor.now()+delay);
+				}
+			}
             return cell;
         } else {
             return null;
@@ -2219,6 +2205,9 @@ public class GameScene extends PixelScene {
             scene.terrainFeatures.updateMap();
             scene.raisedTerrain.updateMap();
             scene.walls.updateMap();
+			for (Tilemap cust : scene.customTilemaps){
+				cust.updateMap();
+			}
             updateFog();
         }
     }
@@ -2227,10 +2216,13 @@ public class GameScene extends PixelScene {
         if (scene != null) {
             scene.tiles.updateMapCell(cell);
             scene.occlusion.updateMapCell( cell );
-            scene.visualGrid.updateMapCell(cell);
-            scene.terrainFeatures.updateMapCell(cell);
-            scene.raisedTerrain.updateMapCell(cell);
-            scene.walls.updateMapCell(cell);
+			scene.visualGrid.updateMapCell( cell );
+			scene.terrainFeatures.updateMapCell( cell );
+			scene.raisedTerrain.updateMapCell( cell );
+			scene.walls.updateMapCell( cell );
+			for (Tilemap cust : scene.customTilemaps){
+				cust.updateMapCell( cell );
+			}
             //update adjacent cells too
             updateFog(cell, 1);
         }
@@ -2362,15 +2354,10 @@ public class GameScene extends PixelScene {
         if (scene != null) {
             for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
                 if (mob.sprite != null) {
-                    if (mob instanceof Mimic && mob.state == mob.PASSIVE && ((Mimic) mob).stealthy() && Dungeon.level.visited[mob.pos]) {
-                        //mimics stay visible in fog of war after being first seen
-                        mob.sprite.visible = true;
-                    } else {
-                        mob.sprite.visible = mob.sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos];
-                    }
-                }
-                if (mob instanceof Ghoul) {
-                    for (Ghoul.GhoulLifeLink link : mob.buffs(Ghoul.GhoulLifeLink.class)) {
+					mob.sprite.visible = mob.sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos];
+				}
+				if (mob instanceof Ghoul){
+					for (Ghoul.GhoulLifeLink link : mob.buffs(Ghoul.GhoulLifeLink.class)){
                         link.updateVisibility();
                     }
                 }
